@@ -1,0 +1,1 @@
+$scoreboard players remove number_$(current) aoc 1
