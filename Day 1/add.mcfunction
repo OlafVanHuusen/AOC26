@@ -1,0 +1,1 @@
+$scoreboard players add number_$(current) aoc 1
