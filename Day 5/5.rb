@@ -2,22 +2,30 @@ require 'aoc_utils'
 
 
 def main
-  commands = AocUtils.read_strings('Day 5/testinput.txt')[0][0].split
-  #print replace("1", '1', '9')
-  #print part1()
-  print part2()
+  commands = AocUtils.read_strings('Day 5/input.txt')
+  rules = parse_buttons(commands[0][0])
+  print part1(rules)
+  #print part2(rules)
 end
 
-def part2()
+def part2(rules)
+  distnums = Set[0]
+  queue = ["0"]
+  until queue.empty?
+    num = queue.shift
+    rules.each do |rule|
+      next_num = rule.call(num)
+      unless distnums.include?(next_num.to_i) || queue.include?(next_num) || next_num.to_i > 9999
+        distnums.add(next_num.to_i)
+        queue << next_num
+      end
+    end
+  end
+  distnums.sum
+end
+
+def part1(rules)
   startingNums = ["3", "7", "9"]
-  replaces = {'1' => '9', '2' => '9'}
-  divs = ['2']
-  mults = ['8', '9']
-  rules = [(->(numString) {replace(numString,'1', '9')}), (->(numString) {replace(numString,'0', '9')}),
-           (->(numString) {div(numString, '2')}), (->(numString) {mult(numString, '8')}), (->(numString) {mult(numString, '9')}),
-           (->(numString) {oct(numString)}), (->(numString) {bksp(numString)}), (->(numString) {number(numString, '3')}), (->(numString) {number(numString, '7')})]
-  oct_present = true
-  bksp_present = true
   distnums = Set.new(startingNums.map{|a| a.to_i})
   workingString = ""
   startingNums.each do |num|
@@ -34,30 +42,17 @@ def part2()
   distnums.sum
 end
 
-def part1()
-  startingNums = ["3", "7", "9"]
-  replaces = {'1' => '9', '2' => '9'}
-  divs = ['2']
-  mults = ['8', '9']
-  rules = [(->(numString) {replace(numString,'1', '9')}), (->(numString) {replace(numString,'0', '9')}),
-           (->(numString) {div(numString, '2')}), (->(numString) {mult(numString, '8')}), (->(numString) {mult(numString, '9')}),
-          (->(numString) {oct(numString)}), (->(numString) {bksp(numString)}), (->(numString) {number(numString, '3')}), (->(numString) {number(numString, '7')})]
-  oct_present = true
-  bksp_present = true
-  distnums = Set.new(startingNums.map{|a| a.to_i})
-  workingString = ""
-  startingNums.each do |num|
-    workingString = num
-    rules.each do |rule|
-      result = rule.call(workingString)
-      distnums.add(result.to_i)
-      rules.each do |rule2|
-        result2 = rule2.call(result)
-        distnums.add(result2.to_i)
-      end
+def parse_buttons(text)
+  text.scan(/\[([^\]]+)\]/).flatten.map do |button|
+    case button
+    when /\A(\d+)\z/         then digits = $1;      ->(s) { number(s, digits) }
+    when /\A\*(\d+)\z/       then factor = $1;      ->(s) { mult(s, factor) }
+    when %r{\A/(\d+)\z}      then divisor = $1;     ->(s) { div(s, divisor) }
+    when /\A(\d+)->(\d+)\z/  then from, to = $1, $2; ->(s) { replace(s, from, to) }
+    when 'oct'               then ->(s) { oct(s) }
+    when 'bksp'              then ->(s) { bksp(s) }
     end
   end
-  distnums.sum
 end
 
 def oct(numString)
