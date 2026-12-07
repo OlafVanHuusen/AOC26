@@ -12,5 +12,7 @@
     <orderEntry type="jdk" jdkName="ruby-3.3.6-p108" jdkType="RUBY_SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="library" scope="PROVIDED" name="aoc_utils (v0.1.7, ruby-3.3.6-p108) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="ffi (v1.17.2, ruby-3.3.6-p108) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="z3 (v0.0.20260727, ruby-3.3.6-p108) [gem]" level="project" />
   </component>
 </module>
